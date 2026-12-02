@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Doar dosarul cu rapoarte, nu tot cache-ul: fisierul plecat la un
+         tester nu trebuie sa poata fi altceva decat raportul. -->
+    <cache-path name="jurnale" path="jurnale/" />
+</paths>

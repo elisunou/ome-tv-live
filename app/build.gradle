@@ -1,0 +1,93 @@
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+    id "org.jetbrains.kotlin.plugin.compose"
+}
+
+android {
+    namespace "com.omestrem.livetv"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.omestrem.livetv"
+        minSdk 23
+        targetSdk 35
+        // Versiunea se schimba DOAR aici. Editarea ei pe APK-ul gata construit
+        // desincronizeaza BuildConfig.VERSION_CODE de manifest si produce bucla
+        // de actualizare din 1.5.119.
+        versionCode 20
+        versionName "0.1.19"
+    }
+
+    // Cate un APK per arhitectura, nu unul universal: jumatate din bibliotecile
+    // native sunt balast pe aparatul care nu le foloseste, iar boxurile ieftine
+    // au adesea doar armeabi-v7a (Fire Cube, de pilda).
+    splits {
+        abi {
+            enable true
+            reset()
+            include "armeabi-v7a", "arm64-v8a"
+            universalApk false
+        }
+    }
+
+    buildTypes {
+        release {
+            // Build-urile de test se semneaza cu cheia de DEBUG. Dezvoltatorul
+            // OmeStream va semna versiunea definitiva cu cheia lui — de aceea
+            // nu facem o cheie proprie, care ar bloca actualizarile ulterioare
+            // (semnaturi diferite = instalarea peste refuzata).
+            signingConfig signingConfigs.debug
+            // Oprita in OmeStream; de aici vine dex-ul de 16 MB.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    buildFeatures { buildConfig true; compose true }
+    packaging { resources { excludes += ["META-INF/*.version", "META-INF/*.kotlin_module"] } }
+}
+
+dependencies {
+    implementation "androidx.core:core-ktx:1.13.1"
+    implementation "androidx.appcompat:appcompat:1.7.0"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"
+
+    // Player: doar ExoPlayer/Media3. Fara libVLC (19,6 MB in OmeStream).
+    implementation "androidx.media3:media3-exoplayer:1.4.1"
+    implementation "androidx.media3:media3-exoplayer-hls:1.4.1"
+    implementation "androidx.media3:media3-ui:1.4.1"
+    // Sesiunea media: anunta sistemul ca redam, ca sa nu porneasca
+    // screensaverul peste imagine (raportat de un tester, fara sa spuna pe ce
+    // aparat).
+    implementation "androidx.media3:media3-session:1.4.1"
+    implementation "androidx.media3:media3-datasource-okhttp:1.4.1"
+
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+
+    // Interfata: Compose. Pe Android TV focusul cu D-pad e mult mai curat decat
+    // in View-uri clasice, iar ecranul e simplu. `tv-material` da componentele
+    // cu comportament de televizor (focus vizibil, scroll la margine).
+    def composeBom = platform("androidx.compose:compose-bom:2024.09.03")
+    implementation composeBom
+    implementation "androidx.compose.ui:ui"
+    implementation "androidx.compose.foundation:foundation"
+    implementation "androidx.compose.material3:material3"
+    implementation "androidx.activity:activity-compose:1.9.2"
+    implementation "androidx.lifecycle:lifecycle-runtime-compose:2.8.6"
+    implementation "io.coil-kt:coil-compose:2.7.0"
+    // Iconite Material: folosim Dns pentru surse, ca in Samus (acolo e
+    // iconita portalurilor). R8 taie restul la build-ul de release.
+    implementation "androidx.compose.material:material-icons-extended"
+}

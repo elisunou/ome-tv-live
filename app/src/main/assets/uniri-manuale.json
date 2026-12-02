@@ -1,0 +1,10 @@
+{
+ "_explicatie": "Perechi pe care canale-unificate.json nu le-a prins, verificate una cate una. Potrivirea automata pe asemanarea numelui le gaseste, dar da si perechi false (CNN International <-> TVR International, Moldova TV <-> Moldova 1), deci nu se poate aplica oarba. Primul membru da numele si categoria grupului.",
+ "grupuri": [
+  {"nume": "Travel Mix",        "categorie": "documentare", "membri": ["rds:tv-travel-mix",  "tvzone:travelmixt"]},
+  {"nume": "Angelus TV",        "categorie": "religioase",  "membri": ["rds:tv-angelus-tv",  "tvzone:angeliustv"]},
+  {"nume": "Party Mix",         "categorie": "muzica",      "membri": ["rds:tv-party-mix",   "tvzone:partimix"]},
+  {"nume": "Realitatea Moldova","categorie": "stiri",       "membri": ["rds:realitatea-md",  "tvzone:realitateamd"]},
+  {"nume": "TraLaLa TV",        "categorie": "copii",       "membri": ["rds:tv-tralala",     "tvzone:tralala"]}
+ ]
+}
